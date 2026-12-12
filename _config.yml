@@ -1,0 +1,13 @@
+title: PID Motor Lab
+description: Learning control theory by building a PID speed/position controller for a DC motor with a Raspberry Pi Pico 2 W.
+remote_theme: just-the-docs/just-the-docs
+plugins:
+  - jekyll-remote-theme
+color_scheme: light
+search_enabled: true
+heading_anchors: true
+footer_content: "A student's lab notebook — learning by predicting, measuring and comparing."
+exclude:
+  - firmware/
+  - tools/
+  - README.md
