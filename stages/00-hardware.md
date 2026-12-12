@@ -21,6 +21,19 @@ nav_order: 0
 | Driver | TB6612FNG | Motor supply VM ≤ 13.5 V · Logic VCC 2.7–5.5 V · ~1.2 A continuous per channel | Inputs: PWMA + AIN1/AIN2 + STBY |
 | Power supply | 2 × 18650 in series → XL4015 step-down set to 6 V | Battery: 8.4 V full, 7.4 V nominal, ~6 V empty | See the power note below |
 
+<div style="display:flex; flex-wrap:wrap; gap:1.5rem; margin:1rem 0;">
+  <figure style="margin:0; flex:1 1 240px; max-width:320px;">
+    <img src="../assets/hardware/motor-jga25-370.jpg" alt="JGA25-370 gearmotor with Hall encoder board and six-wire cable">
+    <figcaption><strong>Motor:</strong> JGA25-370 gearmotor. The red board at the back is the Hall encoder; the six wires carry motor power, encoder power and the A/B signals.</figcaption>
+  </figure>
+  <figure style="margin:0; flex:1 1 240px; max-width:320px;">
+    <img src="../assets/hardware/xl4015-step-down.jpg" alt="XL4015 step-down converter module with two adjustment trimmers">
+    <figcaption><strong>Power:</strong> XL4015 step-down module. The two blue trimmers set the output voltage and the current limit.</figcaption>
+  </figure>
+</div>
+
+_Photos: seller's product images. To be replaced with photos of my own setup._
+
 **Language:** _MicroPython or C/C++ (Pico SDK)?_
 
 ### Numbers I will measure myself (not copy from the seller)
