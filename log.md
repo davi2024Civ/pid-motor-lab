@@ -9,6 +9,19 @@ Newest entries first. Each entry: date, what I did, what I expected, what happen
 
 ---
 
+## 2026-12-12 — Hardware chosen
+
+- **Motor:** JGA25-370 gearmotor, 6 V, with a built-in Hall quadrature encoder.
+- **Driver:** TB6612FNG.
+- **Power:** 2 × 18650 in series → XL4015 step-down set to 6 V.
+- **Decided:** I will **measure** the speed, gear ratio and encoder counts myself instead of
+  trusting the seller's numbers.
+- **Noticed:** the step-down can't hold 6 V when the batteries are low, so the motor's speed for a given
+  PWM will change as the batteries discharge. That is a disturbance feedback should correct.
+- **Next:** wire it up following [Stage 0](stages/00-hardware) and complete the checks.
+
+---
+
 ## 2026-12-12 — Project start
 
 - **Did:** Defined the learning roadmap (stages 0–8) and set up this site.
