@@ -66,14 +66,14 @@ Pico 3V3(OUT) ──► TB6612FNG VCC and encoder VCC
 |:--|:--|:--|:--|
 | 21 | GP16 | Encoder A | Quadrature channel A ✅ wired |
 | 22 | GP17 | Encoder B | Quadrature channel B ✅ wired |
-| 19 | GP14 | TB6612 PWMA | Motor speed (PWM) — planned |
-| 20 | GP15 | TB6612 AIN1 | Direction — planned |
-| 24 | GP18 | TB6612 AIN2 | Direction — planned |
-| 25 | GP19 | TB6612 STBY | Enable the driver (HIGH = on) — planned |
+| 7 | GP5 | TB6612 PWMB | Motor speed (PWM, 20 kHz) ✅ wired |
+| 10 | GP7 | TB6612 BIN1 | Direction ✅ wired |
+| 9 | GP6 | TB6612 BIN2 | Direction ✅ wired |
+| — | — | TB6612 STBY | Must be HIGH (3.3 V or a GPIO) — _to confirm_ |
 | 36 | 3V3(OUT) | TB6612 VCC, encoder VCC | 3.3 V logic supply |
 | 38 | GND | TB6612 GND, encoder GND, XL4015 OUT− | **Common ground** |
 
-Other connections: XL4015 OUT+ → TB6612 VM; TB6612 AO1/AO2 → motor terminals.
+Other connections: XL4015 OUT+ → TB6612 VM; TB6612 BO1/BO2 → motor terminals (the motor uses **channel B** of the driver).
 
 **Why these pins?**
 - Encoder A and B are on **consecutive GPIOs** (GP16, GP17): the firmware reads both in one register access, and a PIO state machine can read them later.
