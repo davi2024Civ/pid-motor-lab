@@ -17,7 +17,7 @@ nav_order: 0
 |:--|:--|:--|:--|
 | Microcontroller | Raspberry Pi Pico 2 W (RP2350) | 3.3 V logic, PIO | Powered by USB while developing |
 | Motor | JGA25-370 gearmotor | Rated 6 V · Gear ratio: **to measure** · Speed: **to measure** | Brushed DC motor + gearbox |
-| Encoder | Hall-effect encoder on the motor (built in) | Quadrature (A, B) · Counts/rev: **to measure** | Magnet on the motor shaft, **before** the gearbox |
+| Encoder | Hall-effect encoder on the motor (built in) | Quadrature (A, B) · **1975.3 ± 0.5 counts per output-shaft turn** (measured, see below) | Magnet on the motor shaft, **before** the gearbox |
 | Driver | TB6612FNG | Motor supply VM ≤ 13.5 V · Logic VCC 2.7–5.5 V · ~1.2 A continuous per channel | Inputs: PWMA + AIN1/AIN2 + STBY |
 | Power supply | 2 × 18650 in series → XL4015 step-down set to 6 V | Battery: 8.4 V full, 7.4 V nominal, ~6 V empty | See the power note below |
 
@@ -34,13 +34,13 @@ nav_order: 0
 
 _Photos: seller's product images. To be replaced with photos of my own setup._
 
-**Language:** _MicroPython or C/C++ (Pico SDK)?_
+**Language:** MicroPython on the Pico, Python on the PC for logging and plots.
 
 ### Numbers I will measure myself (not copy from the seller)
 
 - [ ] Encoder counts per **motor** revolution
 - [ ] Gear ratio (motor turns per output-shaft turn)
-- [ ] Encoder counts per **output-shaft** revolution
+- [x] Encoder counts per **output-shaft** revolution → **1975.3 ± 0.5** ([measurement](#measurement-encoder-counts-per-output-shaft-turn))
 - [ ] Speed at full PWM, at 6 V, with no load
 
 ## Power — what to watch
@@ -64,19 +64,19 @@ Pico 3V3(OUT) ──► TB6612FNG VCC and encoder VCC
 
 | Pico physical pin | GPIO | Connects to | Purpose |
 |:--|:--|:--|:--|
-| 21 | GP16 | TB6612 PWMA | Motor speed (PWM) |
-| 22 | GP17 | TB6612 AIN1 | Direction |
-| 24 | GP18 | TB6612 AIN2 | Direction |
-| 25 | GP19 | TB6612 STBY | Enable the driver (HIGH = on) |
-| 19 | GP14 | Encoder A | Quadrature channel A |
-| 20 | GP15 | Encoder B | Quadrature channel B |
+| 21 | GP16 | Encoder A | Quadrature channel A ✅ wired |
+| 22 | GP17 | Encoder B | Quadrature channel B ✅ wired |
+| 19 | GP14 | TB6612 PWMA | Motor speed (PWM) — planned |
+| 20 | GP15 | TB6612 AIN1 | Direction — planned |
+| 24 | GP18 | TB6612 AIN2 | Direction — planned |
+| 25 | GP19 | TB6612 STBY | Enable the driver (HIGH = on) — planned |
 | 36 | 3V3(OUT) | TB6612 VCC, encoder VCC | 3.3 V logic supply |
 | 38 | GND | TB6612 GND, encoder GND, XL4015 OUT− | **Common ground** |
 
 Other connections: XL4015 OUT+ → TB6612 VM; TB6612 AO1/AO2 → motor terminals.
 
 **Why these pins?**
-- Encoder A and B are on **consecutive GPIOs** (GP14, GP15), so they can later be read by a PIO state machine.
+- Encoder A and B are on **consecutive GPIOs** (GP16, GP17): the firmware reads both in one register access, and a PIO state machine can read them later.
 - GP23, GP24, GP25 and GP29 are avoided: on the Pico 2 W they are used by the wireless chip.
 - The encoder is powered from **3.3 V**, so its outputs can't exceed 3.3 V and are safe for the Pico.
 
@@ -96,7 +96,43 @@ Wire colors are not the same on every motor.
 - [ ] Pico runs a blink program
 - [ ] Motor spins when connected directly to the 6 V output
 - [ ] Driver spins the motor in both directions (STBY high, AIN1/AIN2 swapped)
-- [ ] Encoder channels A and B toggle when I turn the shaft by hand
+- [x] Encoder channels A and B toggle when I turn the shaft by hand (seen in `tools/visor_tiempo_real.py`)
+
+## Measurement: encoder counts per output-shaft turn
+
+**Date:** 2026-12-14 · **Data:** [`data/calibracion_encoder_20261214_143500.csv`](https://github.com/davi2024Civ/pid-motor-lab/blob/main/data/calibracion_encoder_20261214_143500.csv)
+· **Tools:** `firmware/stage00-checks/stream_encoder.py` (Pico, interrupt counting) + `tools/calibrar_pulsos.py` (PC)
+
+**Method.** A mark on the output shaft was aligned with a fixed reference and the count was set to zero.
+The shaft was turned by hand, always in the same direction (to avoid gearbox backlash), and the accumulated
+count was recorded at the end of each full turn, for 20 turns. Counts are quadrature ×4: every rising and
+falling edge of A and B.
+
+![Encoder calibration](../assets/plots/stage0-encoder-calibration.png)
+
+| Quantity | Value |
+|:--|:--|
+| **Counts per output-shaft turn** (least-squares slope) | **1975.3 ± 0.5** |
+| Pulses per channel per output-shaft turn (÷4) | 493.8 ± 0.1 |
+| Angular resolution | 0.182° per count |
+| Individual turns: mean / standard deviation | 1975.3 / 18.1 counts |
+| Intercept of the fit | +16.4 counts |
+| Invalid transitions / lost events | 0 / 0 |
+
+**Why the slope, not one turn.** Each click has an alignment error: individual turns scatter by ±18 counts
+(std), about ±3° of hand alignment. That error does **not** accumulate, because every record is an absolute
+position measured from zero. Fitting a line through all the points averages the click errors, so the slope's
+uncertainty (0.5 counts) is about 36 times smaller than the scatter of a single turn.
+
+The ± is the standard error of the slope, computed from the fit residuals $r_i$:
+
+$$
+\sigma_m = \sqrt{\frac{\sum r_i^2/(n-2)}{\sum (k_i-\bar k)^2}}
+$$
+
+**Note.** This is counts per turn of the **output** shaft = (counts per motor turn) × (gear ratio).
+Separating those two numbers needs a different experiment. For controlling the output shaft, this
+is the number that matters.
 
 ## Lesson 0 — Why feedback?
 

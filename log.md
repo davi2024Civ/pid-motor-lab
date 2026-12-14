@@ -9,6 +9,20 @@ Newest entries first. Each entry: date, what I did, what I expected, what happen
 
 ---
 
+## 2026-12-14 — Encoder calibrated: 1975.3 counts per output-shaft turn
+
+- **Did:** Built a continuous encoder viewer (Pico interrupts + PC real-time plot) and a calibration tool.
+  Turned the output shaft by hand 20 times, recording the accumulated count after each turn.
+- **Result:** **1975.3 ± 0.5 counts per output-shaft turn** (least-squares slope), 0.182° per count.
+  Individual turns scatter by ±18 counts because of hand alignment, but the fit averages that out.
+  Details in [Stage 0](stages/00-hardware#measurement-encoder-counts-per-output-shaft-turn).
+- **Learned:** sampling vs. interrupts (the sampled viewer had gaps; interrupts catch every edge),
+  quadrature ×4 counting, and why a regression over many turns beats a single-turn measurement.
+- **Changed:** the encoder is wired to GP16/GP17, so the driver pins move to GP14, GP15, GP18, GP19.
+- **Next:** wire the driver and finish the Stage 0 checks.
+
+---
+
 ## 2026-12-12 — Hardware chosen
 
 - **Motor:** JGA25-370 gearmotor, 6 V, with a built-in Hall quadrature encoder.
